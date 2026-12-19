@@ -1,11 +1,9 @@
 #!/bin/bash
-# 在 Host：~/fc/boot.sh
 cd ~/fc
 SOCK=/tmp/firecracker.socket
 KERNEL="./$(ls vmlinux* | tail -1)"
 ROOTFS="./$(ls *.ext4 | tail -1)"
 
-# 網路：只建立 Host 與 Guest 之間的 tap0，用來 SSH
 sudo ip link del tap0 2>/dev/null || true
 sudo ip tuntap add dev tap0 mode tap user "$(id -u)" group "$(id -g)"
 sudo ip addr add 172.16.0.1/30 dev tap0

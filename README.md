@@ -80,6 +80,8 @@ Docker 與 Firecracker 跑在同一台 Host VM 上，但**不同時執行**。
 
 完整說明與每一步的驗證方式見 [`docs/統一評測操作手冊.md`](docs/統一評測操作手冊.md)（手冊中的 `~/ojbench-a` 對應本 repo 的 `testcases/`）。全部跑完約 1–2 小時以上。
 
+腳本與實驗當時 VM 裡的版本相同，部分路徑寫死為 `~/ojbench-a`（例如 `boot_time.sh` 輸出到 `~/ojbench-a/results/s1/`），所以 clone 後請先建一個連結：`ln -s ~/ojbench/testcases ~/ojbench-a`。
+
 **0. 環境準備（只需一次）**：Windows 關閉 Hyper-V 與記憶體完整性，VMware 勾選「Virtualize Intel VT-x/EPT」，建 Ubuntu 24.04 VM（2 vCPU、8GB），然後：
 
 ```bash
@@ -141,7 +143,7 @@ STRESS_CPUS=0,1 STRESS_WORKERS=2 STRESS_TIMEOUT=0 ./scripts/stress.sh start cpu
 ```bash
 # 先照第 3 步開機，再執行：
 cd ~/ojbench/testcases && ../firecracker/idle_mem.sh      # 完成後在 Guest reboot
-cp ../firecracker/boot_time.sh ~/fc/ && OUT=$PWD/results/s1/boot_time.csv taskset -c 0 ~/fc/boot_time.sh
+cp ../firecracker/boot_time.sh ~/fc/ && cd ~/fc && sudo -v && taskset -c 0 ./boot_time.sh
 ```
 
 Docker 的啟動時間直接取 `docker_idle` 中 BASE（`t0_cpu 0`）的 `host_wall_ms`。

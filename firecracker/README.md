@@ -10,7 +10,7 @@
 | `vm_config.json` | — | 與 `boot.sh` 相同設定的 `--config-file` 版本，僅供參考（實驗用的是 `boot.sh` 的 API 方式；檔名需改成自己的 `vmlinux`／`ext4`） |
 | `install_tests.sh` | Host | 把 `testcases/build/*` 複製到 Guest 的 `/ojbench/`，並檢查 cgroup v2、磁碟、記憶體 |
 | `idle_mem.sh` | Host | S1 前置：開機閒置 30 秒後記錄 VMM RSS 與 Guest `free -m` |
-| `boot_time.sh` | Host | S1：冷開機到 SSH 可登入的時間，重複 30 次（輸出 `OUT=`，預設 `~/ojbench-a/results/s1/boot_time.csv`） |
+| `boot_time.sh` | Host | S1：冷開機到 SSH 可登入的時間，重複 30 次，輸出到 `~/ojbench-a/results/s1/boot_time.csv`（請先 `ln -s ~/ojbench/testcases ~/ojbench-a`） |
 | `collect_env.sh` | Host | 產生 `results/env.txt`（版本、CPU、記憶體、Guest kernel） |
 
 開機方式（兩個終端機）：

@@ -4,7 +4,7 @@ SOCK=/tmp/firecracker.socket
 KEY=$(ls ~/fc/*.id_rsa | tail -1)
 KERNEL="./$(ls vmlinux* | tail -1)"
 ROOTFS="./$(ls *.ext4 | tail -1)"
-OUT=${OUT:-~/ojbench-a/results/s1/boot_time.csv}
+OUT=~/ojbench-a/results/s1/boot_time.csv
 echo "run,boot_ms" > "$OUT"
 
 sudo ip link del tap0 2>/dev/null || true
