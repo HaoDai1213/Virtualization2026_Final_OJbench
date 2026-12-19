@@ -2,7 +2,9 @@
 
 **From cgroups to KVM: Exploring Resource Control Boundaries and Accounting Accuracy in Lightweight Virtualization**
 
-虛擬化技術與應用 期末專題（2026 年 12 月）
+虛擬化技術與應用 期末專題（Team 20，報告日期 2026 年 12 月 15 日）
+
+組員：113062116 張皓博、113062123 李亭翰、113062124 王長立
 
 在相同的題目限制（1 vCPU、128MB、關閉 swap）下，比較 Docker（cgroups v2）與 Firecracker（KVM MicroVM）兩種 OJ 沙盒：
 
@@ -19,7 +21,7 @@ docker/         組員 B：正式實驗用的 Dockerfile（oj-test）；ojbench-
 firecracker/    組員 C：Firecracker 下載、rootfs 建置、boot.sh、VM 設定、S1 開機時間與環境紀錄腳本
 stress/         Host 干擾說明（stress.sh 實體在 testcases/scripts/）
 results/        2026-12-13 正式數據（ojbench_results_1213）、plot.py、summary.csv、figures/
-slides/         期末簡報 PDF
+slides/         期末簡報定稿 PDF
 docs/           統一評測操作手冊（完整重跑步驟與注意事項）
 ```
 
@@ -52,29 +54,23 @@ Docker 與 Firecracker 跑在同一台 Host VM 上，但**不同時執行**。
 
 ## 主要結論
 
-數字皆為 30 次中位數，完整數據見 [`results/summary.csv`](results/summary.csv)；圖由 `results/plot.py` 產生。
+以下整理自期末簡報總結頁（[`slides/`](slides/)）。數字皆為 30 次中位數，完整數據見 [`results/summary.csv`](results/summary.csv)，圖由 `results/plot.py` 產生。
 
-| 面向 | Docker（cgroups v2） | Firecracker（MicroVM） |
-|---|---|---|
-| CPU 計量（T0） | 空閒 986 → 加壓 1017 ms（+3%） | 空閒 1000 → 加壓 1223 ms（+22%），steal 730 ms；最大 1381 ms，TLE 1.2 秒時會誤判 |
-| syscall（T1 getpid） | 507 ms | 349 ms（Guest kernel 直接處理，不需 VM exit） |
-| 小檔 I/O（T1 file） | CPU 852 ms；加壓時 wall time 0.9 → 6.1 秒 | CPU 1788 ms（約 2.1 倍，經 virtio）；加壓 steal 3.8 秒 |
-| Lazy allocation（T2） | 宣告 512MB 不寫入，讀數不增加 | 同左 |
-| MLE 判定（T3 200MB） | 60 次皆 exit 137，但 6 次缺 OOM 事件紀錄 | 60 次 OOM 紀錄完整 |
-| Page cache（T4） | memory.peak 達 128MB，anon 僅約 1MB，未 OOM | 同左 |
-| 啟動成本（S1） | 空程式 `docker run` 約 158 ms | 冷開機到 SSH 約 3462 ms |
-| 固定記憶體 | 無額外固定成本 | VMM RSS 閒置約 98MB（Guest OS 約 39MB），跑過測資後升至約 256MB 且不釋放 |
+| 研究問題 | 實驗 | Docker（cgroups v2） | Firecracker（MicroVM） |
+|---|---|---|---|
+| RQ1 計時 | T0 純運算校準（1 秒純計算，測 Host 加壓干擾） | **不會誤判 TLE**：CPU time 986 → 1017 ms，僅 +3% | **加壓會誤判 TLE**：CPU time 1000 → 1223 ms（+22%），steal 730 ms；最大 1381 ms，TLE 1.2 秒時會誤判。需綁核或用 steal time 校正 |
+| RQ1 計時 | T1 系統呼叫與小檔（getpid 500 萬次、4KB 小檔讀寫） | **不會誤判 TLE**：看 CPU time，勿看 wall time（加壓時小檔 wall time 0.9 → 6.1 秒） | getpid 反而較快（349 vs 507 ms，不需 VM exit），但加壓仍會膨脹；**小檔會誤判**：經 virtio 慢約 2.1 倍（1789 vs 852 ms），需放寬時限 |
+| RQ2 記憶體 | T2 延遲配置（宣告 512MB 但不寫入） | **不會誤判 MLE**：未寫入不計入用量 | **不會誤判 MLE**：同左 |
+| RQ2 記憶體 | T3 寫滿 200MB（撞破 128MB 上限） | **不會漏判 MLE**：60 次皆 exit 137，但 10%（6/60）漏記 OOM 事件，需併看 exit code | **不會漏判 MLE**：OOM 事件 60/60 完整記錄 |
+| RQ2 記憶體 | T4 大檔快取干擾（程式用 1MB，反覆讀寫 512MB 檔） | **不會誤判 MLE**：只要看 anon，勿看 memory.peak（peak 被 page cache 灌到 128MB） | **不會誤判 MLE**：同左 |
+| RQ3 邊際成本 | S1 啟動與固定成本 | **成本極低**：啟動約 0.16 秒，無額外 OS 記憶體 | **時間與空間代價高**：冷開機約 3.46 秒；VMM RSS 閒置約 98MB（Guest OS 約 39MB），跑過測資後升至約 256MB 且不釋放 |
 
 ![T0 CPU time](results/figures/fig1_t0_cpu_time.png)
 ![T4 page cache](results/figures/fig3_t4_pagecache.png)
 
-**取捨建議（OJ 系統重構）**
+**為了安全性改用 MicroVM 的取捨**：MicroVM 用硬體虛擬化換到較小的攻擊面與較完整的 OOM 紀錄，但代價是 Host 加壓時 CPU time 會被 steal time 灌高、I/O 密集題目變慢，以及每台 VM 的啟動時間與固定記憶體。判題規則在兩種沙盒都應該是：TLE 看 CPU time，MLE 看 anon 用量加上 OOM 事件與 exit code，不要用 wall time 或 memory.peak。
 
-1. 預設用 cgroups v2 容器沙盒。TLE 以 cgroup 的 CPU time 判定，不用 wall time。
-2. MLE 以 `memory.stat` 的 anon 用量加上 `memory.events` 的 OOM 事件與 exit code 共同判定，**不要用 `memory.peak`**（會把 page cache 算進去）。
-3. 威脅模型需要硬體隔離時再用 MicroVM，並搭配 steal time 校正、Host 不超額配置，以及 snapshot restore 降低啟動延遲。
-
-**研究限制**：Firecracker 為巢狀虛擬化（VMware 內跑 KVM），可能放大 steal time 與 I/O 差距；只做 CPU 加壓；snapshot restore、Jailer 與 I/O rate limiter 未量測。
+**研究限制與未來工作**：Firecracker 為巢狀虛擬化（VMware 內跑 KVM），可能放大 steal time 與 I/O 差距；只做 CPU 加壓，記憶體與 I/O 加壓未測；snapshot restore、Jailer 與 I/O rate limiter 未比較。未來可在原生 Linux 實體機重測、量測 snapshot restore 啟動時間、設計以 steal time 校正 CPU time 的判題規則，並依三種 MLE 判定規則計算誤判率。
 
 ## 重跑步驟
 
