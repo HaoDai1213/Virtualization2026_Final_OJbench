@@ -16,17 +16,15 @@
 
 ### 只需做一次的基礎建置
 
-若尚未建立 Host VM 與 Firecracker 基礎檔案，請先依 [C 端操作手冊：Windows + VMware 上跑 Firecracker](https://claude.ai/artifact/LVhbKYVBUVkFxJYxmPuQXW) 完成以下四個步驟：
+若尚未建立 Host VM 與 Firecracker 基礎檔案，請先完成以下四個步驟（步驟 3-1、3-2 可直接執行本 repo 的 `firecracker/get_firecracker.sh` 與 `firecracker/build_rootfs.sh`）：
 
 * **步驟 1**：在 Windows 10 關閉 Hyper-V 與記憶體完整性，並在 VMware 虛擬機設定勾選「Virtualize Intel VT-x/EPT」。
 
-* **步驟 2**：在 Host 安裝必要套件（`build-essential`、`docker.io`、`stress-ng`、`e2fsprogs` 等）並永久關閉 Swap（**注意：本實驗定案的 Host VM 規格為 2 vCPU、8GB RAM，並非舊版手冊提到的 4 核**）。
+* **步驟 2**：在 Host 安裝必要套件（`build-essential`、`docker.io`、`stress-ng`、`e2fsprogs` 等）並永久關閉 Swap（本實驗 Host VM 規格為 2 vCPU、8GB RAM）。
 
 * **步驟 3-1**：下載 `firecracker` 執行檔至 `~/fc/`。
 
 * **步驟 3-2**：下載 Guest kernel（`vmlinux-*`）與 rootfs（`*.squashfs`），產生 SSH 金鑰並打包為初始 `*.ext4` 映像檔。
-
-> **舊腳本淘汰提醒**：C 端手冊中的 **4-2（`guest_run.sh`）、5-1（`host_run.sh`）、5-2、5-3** 已經全部被組員 A 的統一評測工具取代，**請不要再執行**。之前用這些舊腳本跑出來的數據格式與計量邊界不同，不能併入正式數據。
 
 ### 每次開啟 Firecracker 都會用到的開機腳本
 
@@ -540,7 +538,7 @@ sudo -v
 taskset -c 0 ./boot_time.sh
 ```
 
-* **Docker 啟動時間對照說明**：**不要執行**舊手冊中的 `docker run --rm oj-test true`（`oj-test` 基於 `scratch` 映像，內部沒有 `true` 執行檔）。Docker 端的啟動時間直接採用 `results/docker_idle/results.csv` 中 `BASE`（`test=t0_cpu, params=0`）那幾列的 `host_wall_ms`，無需另外重跑。
+* **Docker 啟動時間對照說明**：**不要執行** `docker run --rm oj-test true`（`oj-test` 基於 `scratch` 映像，內部沒有 `true` 執行檔）。Docker 端的啟動時間直接採用 `results/docker_idle/results.csv` 中 `BASE`（`test=t0_cpu, params=0`）那幾列的 `host_wall_ms`，無需另外重跑。
 
 * **報告起訖點差異註明**：Docker 的 `host_wall_ms` 是從下 `docker run` 到容器執行完畢並刪除；Firecracker 的 `boot_ms` 是從啟動 `firecracker` 到 Guest 的 SSH 可以登入（包含 `sshd` 服務啟動的時間）。
 
