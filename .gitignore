@@ -1,0 +1,40 @@
+# Firecracker 大檔與金鑰（用 firecracker/build_rootfs.sh 自行產生）
+vmlinux*
+*.ext4
+*.ext4.bak
+*.squashfs
+*.squashfs.upstream
+squashfs-root/
+*.id_rsa
+*.id_rsa.pub
+id_rsa
+id_rsa.pub
+firecracker.log
+*.socket
+release-*/
+firecracker/firecracker
+
+# 映像、壓縮檔
+*.tar
+*.img
+*.iso
+*.qcow2
+*.tgz
+*.tar.gz
+*.zip
+
+# 編譯產物（make 會重新產生）
+testcases/build/
+docker/ojbench-docker/bin/*
+!docker/ojbench-docker/bin/.keep
+
+# 試跑與重跑時的輸出（正式數據放在 results/）
+testcases/results/
+results/dry_*/
+
+# 其他
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+~$*.pptx

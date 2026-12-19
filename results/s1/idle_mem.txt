@@ -1,0 +1,9 @@
+=== Host VMM Memory (Idle 30s) ===
+VmHWM:	  100316 kB
+VmRSS:	  100316 kB
+=== Guest Kernel ===
+6.18.65+
+=== Guest OS Memory (Idle 30s) ===
+               total        used        free      shared  buff/cache   available
+Mem:             229          39         162           0          36         190
+Swap:              0           0           0

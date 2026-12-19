@@ -1,0 +1,12 @@
+# shell 腳本與原始碼一律 LF（Windows 傳過去的 CRLF 會讓 bash 報錯）
+*.sh   text eol=lf
+*.py   text eol=lf
+*.cpp  text eol=lf
+*.hpp  text eol=lf
+*.h    text eol=lf
+Makefile text eol=lf
+Dockerfile text eol=lf
+*.csv  text eol=lf
+*.jsonl text eol=lf
+*.png  binary
+*.pdf  binary
