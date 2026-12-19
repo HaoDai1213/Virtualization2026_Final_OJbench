@@ -166,8 +166,7 @@ cd ~/ojbench && cp -r testcases/results/* results/ && python3 results/plot.py
 | B　李亭翰（113062123） | Docker／cgroups v2：`cpu.max`／`memory.max` 設定、`cpu.stat`／`memory.current` 等計量、page cache 誤判 MLE 分析 |
 | C　張皓博（113062116） | Firecracker／KVM：vmlinux + rootfs、REST API 開機、Guest 內與 Host 端（VMM 行程）雙端量測、steal time、S1 開機時間與 Guest 固定成本；並在同一台 Host 重跑 Docker 正式數據 |
 
-## 參考文獻
+## 參考資料
 
-- A. Agache et al., "Firecracker: Lightweight Virtualization for Serverless Applications," *NSDI '20*, 2020.
-- Firecracker getting started: https://github.com/firecracker-microvm/firecracker/blob/main/docs/getting-started.md
-- Linux kernel, Control Group v2: https://docs.kernel.org/admin-guide/cgroup-v2.html
+- Firecracker getting started（`firecracker/get_firecracker.sh`、`build_rootfs.sh`、`boot.sh` 依此改寫）：https://github.com/firecracker-microvm/firecracker/blob/main/docs/getting-started.md
+- Linux kernel, Control Group v2（`cpu.max`、`memory.max`、`cpu.stat`、`memory.stat`、`memory.events` 等介面定義）：https://docs.kernel.org/admin-guide/cgroup-v2.html
