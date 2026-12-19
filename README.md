@@ -74,7 +74,7 @@ Docker 與 Firecracker 跑在同一台 Host VM 上，但**不同時執行**。
 
 ## 重跑步驟
 
-完整說明與每一步的驗證方式見 [`docs/統一評測操作手冊.md`](docs/統一評測操作手冊.md)（手冊中的 `~/ojbench-a` 對應本 repo 的 `testcases/`）。全部跑完約 1–2 小時以上。
+完整說明與每一步的驗證方式見 [`docs/unified_manual.md`](docs/unified_manual.md)（手冊中的 `~/ojbench-a` 對應本 repo 的 `testcases/`）。全部跑完約 1–2 小時以上。
 
 腳本與實驗當時 VM 裡的版本相同，部分路徑寫死為 `~/ojbench-a`（例如 `boot_time.sh` 輸出到 `~/ojbench-a/results/s1/`），所以 clone 後請先建一個連結：`ln -s ~/ojbench/testcases ~/ojbench-a`。
 
