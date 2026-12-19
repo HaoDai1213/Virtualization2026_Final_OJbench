@@ -1,4 +1,4 @@
-# Firecracker / KVM（組員 C）
+# Firecracker / KVM（組員 C 張皓博）
 
 所有腳本都假設 Firecracker 相關檔案放在 `~/fc/`，Guest IP 固定為 `172.16.0.2`（Host 端 `tap0` 為 `172.16.0.1/30`）。
 

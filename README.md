@@ -15,10 +15,10 @@
 ## Repo 結構
 
 ```
-testcases/      組員 A：T0–T4 測資（C++）、ojrun（沙盒內的量測包裝器）、Makefile、run.sh、run_matrix.sh、
+testcases/      組員 A 王長立：T0–T4 測資（C++）、ojrun（沙盒內的量測包裝器）、Makefile、run.sh、run_matrix.sh、
                 run_matrix_fallback.sh（正式數據實際使用的矩陣腳本）、stress.sh
-docker/         組員 B：正式實驗用的 Dockerfile（oj-test）；ojbench-docker/ 為 B 早期的量測工具（未用於正式數據）
-firecracker/    組員 C：Firecracker 下載、rootfs 建置、boot.sh、VM 設定、S1 開機時間與環境紀錄腳本
+docker/         組員 B 李亭翰：正式實驗用的 Dockerfile（oj-test）；ojbench-docker/ 為 B 早期的量測工具（未用於正式數據）
+firecracker/    組員 C 張皓博：Firecracker 下載、rootfs 建置、boot.sh、VM 設定、S1 開機時間與環境紀錄腳本
 stress/         Host 干擾說明（stress.sh 實體在 testcases/scripts/）
 results/        2026-12-13 正式數據（ojbench_results_1213）、plot.py、summary.csv、figures/
 slides/         期末簡報定稿 PDF
@@ -162,9 +162,9 @@ cd ~/ojbench && cp -r testcases/results/* results/ && python3 results/plot.py
 
 | 組員 | 負責 |
 |---|---|
-| A | 隔離架構對照（Namespaces + seccomp vs. KVM）、T0–T4 測資與 ojrun／run.sh、stress-ng 腳本、統一圖表、總結 |
-| B | Docker／cgroups v2：`cpu.max`／`memory.max` 設定、`cpu.stat`／`memory.current` 等計量、page cache 誤判 MLE 分析 |
-| C | Firecracker／KVM：vmlinux + rootfs、REST API 開機、Guest 內與 Host 端（VMM 行程）雙端量測、steal time、S1 開機時間與 Guest 固定成本；並在同一台 Host 重跑 Docker 正式數據 |
+| A　王長立（113062124） | 隔離架構對照（Namespaces + seccomp vs. KVM）、T0–T4 測資與 ojrun／run.sh、stress-ng 腳本、統一圖表、總結 |
+| B　李亭翰（113062123） | Docker／cgroups v2：`cpu.max`／`memory.max` 設定、`cpu.stat`／`memory.current` 等計量、page cache 誤判 MLE 分析 |
+| C　張皓博（113062116） | Firecracker／KVM：vmlinux + rootfs、REST API 開機、Guest 內與 Host 端（VMM 行程）雙端量測、steal time、S1 開機時間與 Guest 固定成本；並在同一台 Host 重跑 Docker 正式數據 |
 
 ## 參考文獻
 
